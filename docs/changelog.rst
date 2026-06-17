@@ -2,6 +2,15 @@
 Changelog
 *********
 
+v0.11.1
+-------
+
+Bug fixes
+    - `#2005`_ Guarded several numba-accelerated functions against out-of-bounds memory access on degenerate inputs: ``sequence.rqa`` (similarity matrices smaller than 2x2), ``sequence.viterbi`` and its variants (empty time axis), ``lpc`` (signal length not exceeding ``order``), and ``beat.beat_track`` (onset envelopes whose beat score never exceeds the trim threshold). *Kyle Van*
+    - Corrected an off-by-one error in ``util.match_intervals`` disjoint (``strict=False``) nearest-neighbor matching, which returned the wrong neighbor and could read out of bounds. *Kyle Van*
+
+.. _#2005: https://github.com/librosa/librosa/issues/2005
+
 v0.11.0
 -------
 2025-03-11

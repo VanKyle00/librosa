@@ -113,6 +113,7 @@ Contributors
 * BenedictSt <https://github.com/BenedictSt>
 * Scott VanRavenswaay <https://github.com/scottvr>
 * David Südholt <https://github.com/dsuedholt>
+* Kyle Van <https://github.com/VanKyle00>
 
 Some feature extraction code was based on <https://github.com/ronw/frontend> by Ron Weiss.
 
