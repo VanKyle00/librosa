@@ -883,6 +883,15 @@ def rqa(
     if gap_extend < 0:
         raise ParameterError("gap_extend={} must be strictly positive")
 
+    if sim.ndim != 2:
+        raise ParameterError(
+            f"sim must be a 2-dimensional array, but got sim.shape={sim.shape}"
+        )
+    if sim.shape[0] < 2 or sim.shape[1] < 2:
+        raise ParameterError(
+            f"sim must have shape at least (2, 2), but got sim.shape={sim.shape}"
+        )
+
     score: np.ndarray
     pointers: np.ndarray
     score, pointers = __rqa_dp(sim, gap_onset, gap_extend, knight_moves)
@@ -1266,6 +1275,11 @@ def viterbi(
     """
     n_states, n_steps = prob.shape[-2:]
 
+    if n_steps < 1:
+        raise ParameterError(
+            f"prob must contain at least one time step, but prob.shape={prob.shape}"
+        )
+
     if transition.shape != (n_states, n_states):
         raise ParameterError(
             f"transition.shape={transition.shape}, must be "
@@ -1487,6 +1501,11 @@ def viterbi_discriminative(
     """
     n_states, n_steps = prob.shape[-2:]
 
+    if n_steps < 1:
+        raise ParameterError(
+            f"prob must contain at least one time step, but prob.shape={prob.shape}"
+        )
+
     if transition.shape != (n_states, n_states):
         raise ParameterError(
             f"transition.shape={transition.shape}, must be "
@@ -1707,6 +1726,11 @@ def viterbi_binary(
     prob = np.atleast_2d(prob)
 
     n_states, n_steps = prob.shape[-2:]
+
+    if n_steps < 1:
+        raise ParameterError(
+            f"prob must contain at least one time step, but prob.shape={prob.shape}"
+        )
 
     if transition.shape == (2, 2):
         transition = np.tile(transition, (n_states, 1, 1))

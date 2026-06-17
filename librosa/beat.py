@@ -633,12 +633,12 @@ def __trim_beats(localscore, beats, trim, beats_trimmed):
 
     # Suppress bad beats
     n = 0
-    while localscore[n] <= threshold:
+    while n < len(localscore) and localscore[n] <= threshold:
         beats_trimmed[n] = False
         n += 1
 
     n = len(localscore) - 1
-    while localscore[n] <= threshold:
+    while n >= 0 and localscore[n] <= threshold:
         beats_trimmed[n] = False
         n -= 1
     pass

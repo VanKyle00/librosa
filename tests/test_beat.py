@@ -317,3 +317,21 @@ def test_tempo_tgin(ysr):
     t2 = librosa.feature.tempo(tg=tg, sr=sr, aggregate=None)
 
     assert np.allclose(t1, t2)
+
+
+def test_beat_track_silent_envelope_no_oob():
+    # Regression for the unbounded while-loops in __trim_beats: an onset
+    # envelope whose smoothed beat-score never exceeds the trim threshold
+    # used to walk the trim index off both ends of the array (heap
+    # corruption / segfault under numba JIT, same class as #2005). It must
+    # instead complete and return a valid beat array.
+    onset_envelope = np.zeros(32, dtype=np.float32)
+    onset_envelope[0] = 1.0
+    tempo, beats = librosa.beat.beat_track(
+        onset_envelope=onset_envelope, sr=22050, hop_length=512
+    )
+    assert beats.ndim == 1
+    assert np.issubdtype(beats.dtype, np.integer)
+    # Every returned beat index must be in range (no out-of-bounds artifacts)
+    assert np.all(beats >= 0)
+    assert np.all(beats < len(onset_envelope))

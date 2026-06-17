@@ -1014,6 +1014,12 @@ def lpc(y: np.ndarray, *, order: int, axis: int = -1) -> np.ndarray:
 
     util.valid_audio(y)
 
+    if y.shape[axis] <= order:
+        raise ParameterError(
+            f"Input signal length={y.shape[axis]} along axis={axis} must be "
+            f"greater than order={order}"
+        )
+
     # Move the lpc axis around front, because numba is silly
     y = y.swapaxes(axis, 0)
 

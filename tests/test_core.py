@@ -2764,3 +2764,12 @@ def test_f0_harmonics_incompat():
     harmonics = np.arange(1, 3)
 
     librosa.f0_harmonics(data, freqs=freqs, harmonics=harmonics, f0=f0)
+
+
+@pytest.mark.parametrize("order", [1, 2, 5])
+@pytest.mark.xfail(raises=librosa.ParameterError)
+def test_lpc_order_too_large(order):
+    # Regression for the #2005 OOB class: a signal not longer than `order`
+    # drove __lpc to index empty prediction-error slices out of bounds.
+    y = np.ones(order, dtype=np.float64)  # length == order, which is too short
+    librosa.lpc(y, order=order)

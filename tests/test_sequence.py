@@ -779,3 +779,36 @@ def __validate_rqa_results(rec, score, path, gap_onset, gap_extend, backtrack, k
     else:
         # Without knight moves, only diagonal steps are allowed
         assert np.allclose(path_diff, 1)
+
+
+@pytest.mark.parametrize("shape", [(1, 1), (1, 7), (7, 1), (1, 5)])
+@pytest.mark.xfail(raises=librosa.ParameterError)
+def test_rqa_too_small(shape):
+    # Regression for #2005: a similarity matrix smaller than 2x2 must not
+    # reach __rqa_dp, whose unguarded sim[1, 1] access reads out of bounds
+    # (segfault / heap corruption under numba JIT) for such inputs.
+    sim = np.ones(shape, dtype=np.float32)
+    librosa.sequence.rqa(sim)
+
+
+@pytest.mark.xfail(raises=librosa.ParameterError)
+def test_viterbi_empty_timeaxis():
+    # prob with an empty time axis must raise rather than reach _viterbi,
+    # where value[0] = log_prob[0] reads out of bounds.
+    prob = np.empty((2, 0))
+    transition = np.array([[0.7, 0.3], [0.4, 0.6]])
+    librosa.sequence.viterbi(prob, transition)
+
+
+@pytest.mark.xfail(raises=librosa.ParameterError)
+def test_viterbi_discriminative_empty_timeaxis():
+    prob = np.empty((2, 0))
+    transition = np.array([[0.7, 0.3], [0.4, 0.6]])
+    librosa.sequence.viterbi_discriminative(prob, transition)
+
+
+@pytest.mark.xfail(raises=librosa.ParameterError)
+def test_viterbi_binary_empty_timeaxis():
+    prob = np.empty((2, 0))
+    transition = np.array([[0.7, 0.3], [0.4, 0.6]])
+    librosa.sequence.viterbi_binary(prob, transition)
