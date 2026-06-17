@@ -102,12 +102,12 @@ def __match_intervals(
             dist_after = np.inf
             if search_starts[i] > 0:
                 dist_before = query[0] - end_sorted[search_starts[i] - 1]
-            if search_ends[i] + 1 < len(intervals_to):
-                dist_after = start_sorted[search_ends[i] + 1] - query[1]
+            if search_ends[i] < len(intervals_to):
+                dist_after = start_sorted[search_ends[i]] - query[1]
             if dist_before < dist_after:
                 output[i] = end_index[search_starts[i] - 1]
             else:
-                output[i] = start_index[search_ends[i] + 1]
+                output[i] = start_index[search_ends[i]]
     return output
 
 

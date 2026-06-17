@@ -1481,3 +1481,36 @@ def test_cite_badversion():
 @pytest.mark.xfail(raises=librosa.ParameterError)
 def test_cite_unreleased():
     librosa.cite("0.10.0.dev0")
+
+
+@pytest.mark.parametrize(
+    "int_from,int_to,expected",
+    [
+        # single target: a disjoint query can only match the one interval
+        (np.array([[0.0, 1.0]]), np.array([[5.0, 6.0]]), np.array([0])),
+        # query before all targets -> nearest is the first
+        (
+            np.array([[0.0, 1.0]]),
+            np.array([[10.0, 11.0], [20.0, 21.0], [30.0, 31.0]]),
+            np.array([0]),
+        ),
+        # query closest to the second target -> index 1
+        (
+            np.array([[18.0, 19.0]]),
+            np.array([[10.0, 11.0], [20.0, 21.0], [30.0, 31.0]]),
+            np.array([1]),
+        ),
+        # query after all targets -> nearest is the last
+        (
+            np.array([[40.0, 41.0]]),
+            np.array([[10.0, 11.0], [20.0, 21.0], [30.0, 31.0]]),
+            np.array([2]),
+        ),
+    ],
+)
+def test_match_intervals_nonstrict_nearest(int_from, int_to, expected):
+    # Regression: disjoint nearest-neighbor matching used search_ends[i] + 1,
+    # which returned the wrong neighbor and read out of bounds when no
+    # interval starts after the query (same OOB class as #2005).
+    matches = librosa.util.match_intervals(int_from, int_to, strict=False)
+    assert np.array_equal(matches, expected)
